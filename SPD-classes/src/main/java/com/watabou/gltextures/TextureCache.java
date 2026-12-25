@@ -32,6 +32,15 @@ public class TextureCache {
 	
 	private static HashMap<Object,SmartTexture> all = new HashMap<>();
 
+	private static final int UPSCALE = 6;
+
+	private static int upscaleFactor( String path ) {
+		return ( path.startsWith("effects/")    || path.startsWith("environment/")
+			 || path.startsWith("fonts/")       || path.startsWith("gdx/")
+			 || path.startsWith("interfaces/")  || path.startsWith("sprites/") )
+			 ? UPSCALE : 1;
+	}
+
 	public synchronized static SmartTexture createSolid( int color ) {
 		final String key = "1x1:" + color;
 		
@@ -120,7 +129,12 @@ public class TextureCache {
 			
 		} else {
 
-			SmartTexture tx = new SmartTexture( getBitmap( src ) );
+			Pixmap bmp = getBitmap( src );
+			int scale = (src instanceof String) ? upscaleFactor( (String)src ) : 1;
+			SmartTexture tx = new SmartTexture( bmp, scale );
+			if ( scale > 1 ) {
+				tx.filter( Texture.LINEAR, Texture.LINEAR );
+			}
 			all.put( src, tx );
 			return tx;
 		}

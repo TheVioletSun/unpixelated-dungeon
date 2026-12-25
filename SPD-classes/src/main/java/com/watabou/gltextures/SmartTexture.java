@@ -29,6 +29,7 @@ public class SmartTexture extends Texture {
 
 	public int width;
 	public int height;
+	public int scale = 1;
 	
 	public int fModeMin;
 	public int fModeMax;
@@ -47,12 +48,19 @@ public class SmartTexture extends Texture {
 	public SmartTexture( Pixmap bitmap, int filtering, int wrapping, boolean premultiplied ) {
 
 		this.bitmap = bitmap;
-		width = bitmap.getWidth();
-		height = bitmap.getHeight();
+		width = bitmap.getWidth() / scale;
+		height = bitmap.getHeight() / scale;
 		this.fModeMin = this.fModeMax = filtering;
 		this.wModeH = this.wModeV = wrapping;
 		this.premultiplied = premultiplied;
 
+	}
+
+	public SmartTexture( Pixmap bitmap, int scale ) {
+		this( bitmap, NEAREST, CLAMP, false );
+		this.scale = scale;
+		width = bitmap.getWidth() / scale;
+		height = bitmap.getHeight() / scale;
 	}
 
 	@Override
@@ -84,12 +92,12 @@ public class SmartTexture extends Texture {
 		super.bitmap( bitmap );
 		
 		this.bitmap = bitmap;
-		width = bitmap.getWidth();
-		height = bitmap.getHeight();
+		width = bitmap.getWidth() / scale;
+		height = bitmap.getHeight() / scale;
 	}
 	
 	public int getPixel( int x, int y ){
-		int color = bitmap.getPixel(x, y);
+		int color = bitmap.getPixel(x*scale + scale/2, y*scale + scale/2);
 		// convert from libGdx RGBA to Noosa ARGB
 		return ( (color << 24) | (color >>> 8) );
 	}
